@@ -86,7 +86,7 @@ export default async function BookingsPage() {
                     <div>
                       <p className="font-medium">{booking.customerName}</p>
                       <p className="text-sm text-muted-foreground">
-                        {booking.service.name} / {booking.staff.name}
+                        {booking.service?.name ?? "サービス未設定"} / {booking.staff?.name ?? "スタッフ未設定"}
                       </p>
                       <p className="text-sm text-muted-foreground">
                         {booking.customerEmail}

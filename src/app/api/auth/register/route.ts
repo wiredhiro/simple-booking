@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { isDemoMode, demoModeResponse } from "@/lib/demo";
 
 export async function POST(request: Request) {
+  if (isDemoMode) {
+    return demoModeResponse();
+  }
+
   try {
     const { name, email, password, businessName } = await request.json();
 

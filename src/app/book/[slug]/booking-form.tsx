@@ -17,7 +17,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatPrice, formatDuration, generateTimeSlots } from "@/lib/utils";
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Info } from "lucide-react";
+
+const isDemoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
 interface Schedule {
   id: string;
@@ -48,7 +50,7 @@ interface BookingFormProps {
   services: Service[];
 }
 
-type Step = "service" | "staff" | "datetime" | "info" | "confirm" | "complete";
+type Step = "service" | "staff" | "datetime" | "info" | "confirm" | "complete" | "demo-complete";
 
 export function BookingForm({
   businessId,
@@ -116,6 +118,12 @@ export function BookingForm({
 
   const handleSubmit = async () => {
     if (!selectedService || !selectedStaff || !selectedDate || !selectedTime) {
+      return;
+    }
+
+    // デモモードの場合は実際にAPIを呼ばずにデモ完了画面へ
+    if (isDemoMode) {
+      setStep("demo-complete");
       return;
     }
 
@@ -204,6 +212,49 @@ export function BookingForm({
     setCustomerPhone("");
     setNote("");
   };
+
+  if (step === "demo-complete") {
+    return (
+      <Card>
+        <CardContent className="py-12 text-center">
+          <div className="mx-auto w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mb-4">
+            <Info className="h-8 w-8 text-amber-600" />
+          </div>
+          <h2 className="text-xl font-bold mb-2">デモモードでの予約体験</h2>
+          <p className="text-muted-foreground mb-6">
+            これはデモモードです。実際の予約は作成されていません。
+          </p>
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-left max-w-sm mx-auto mb-4">
+            <p className="text-sm text-amber-800 font-medium mb-2">
+              本番環境では以下の内容で予約が作成されます：
+            </p>
+            <p className="text-sm text-amber-700">
+              <span className="text-amber-600">日時：</span>
+              <br />
+              {selectedDate && format(selectedDate, "yyyy年M月d日 (EEEE)", { locale: ja })}{" "}
+              {selectedTime}〜
+            </p>
+            <p className="text-sm mt-2 text-amber-700">
+              <span className="text-amber-600">サービス：</span>
+              <br />
+              {selectedService?.name}
+            </p>
+            <p className="text-sm mt-2 text-amber-700">
+              <span className="text-amber-600">担当：</span>
+              <br />
+              {selectedStaff?.name}
+            </p>
+          </div>
+          <Button
+            className="mt-2"
+            onClick={resetForm}
+          >
+            最初からやり直す
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (step === "complete") {
     return (

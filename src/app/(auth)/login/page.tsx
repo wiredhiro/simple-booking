@@ -8,7 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Scissors } from "lucide-react";
+import { Scissors, Play } from "lucide-react";
+
+const isDemoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+const DEMO_EMAIL = "demo@example.com";
+const DEMO_PASSWORD = "password123";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -31,6 +35,30 @@ export default function LoginPage() {
 
       if (result?.error) {
         setError("メールアドレスまたはパスワードが正しくありません");
+      } else {
+        router.push("/dashboard");
+        router.refresh();
+      }
+    } catch {
+      setError("ログインに失敗しました");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const result = await signIn("credentials", {
+        email: DEMO_EMAIL,
+        password: DEMO_PASSWORD,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        setError("デモアカウントでのログインに失敗しました");
       } else {
         router.push("/dashboard");
         router.refresh();
@@ -90,6 +118,28 @@ export default function LoginPage() {
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? "ログイン中..." : "ログイン"}
             </Button>
+            {isDemoMode && (
+              <>
+                <div className="relative w-full">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-white px-2 text-muted-foreground">または</span>
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full border-amber-500 text-amber-700 hover:bg-amber-50"
+                  onClick={handleDemoLogin}
+                  disabled={isLoading}
+                >
+                  <Play className="h-4 w-4 mr-2" />
+                  デモアカウントでログイン
+                </Button>
+              </>
+            )}
             <p className="text-sm text-center text-gray-600">
               アカウントをお持ちでない方は{" "}
               <Link href="/register" className="text-primary hover:underline">

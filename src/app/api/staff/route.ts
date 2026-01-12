@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isDemoMode, demoModeResponse } from "@/lib/demo";
 
 export async function POST(request: Request) {
+  if (isDemoMode) {
+    return demoModeResponse();
+  }
+
   try {
     const session = await auth();
     if (!session?.user) {

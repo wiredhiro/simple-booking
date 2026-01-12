@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Zen_Maru_Gothic } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { DemoBanner } from "@/components/demo-banner";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -24,6 +25,7 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body className={`${inter.className} ${zenMaruGothic.variable}`}>
+        <DemoBanner />
         <Providers>{children}</Providers>
       </body>
     </html>
